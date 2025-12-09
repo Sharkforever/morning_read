@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>早读动物园</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 顶部标题区 */
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 36px;
+            color: #4a5568;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header h1::before {
+            content: "🌅";
+            font-size: 40px;
+        }
+
+        .header h1::after {
+            content: "📖";
+            font-size: 40px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #718096;
+        }
+
+        /* 主要内容区 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* 动物展示区 */
+        .zoo-area {
+            flex: 1;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 70%, #90EE90 70%, #90EE90 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-height: 400px;
+        }
+
+        .animal {
+            position: absolute;
+            cursor: pointer;
+            user-select: none;
+            animation: animalAppear 0.5s ease-out;
+            filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+            transition: transform 0.2s;
+        }
+
+        .animal:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes animalAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* 底部控制栏 */
+        .control-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .control-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 音量显示区 */
+        .volume-display {
+            text-align: center;
+        }
+
+        .volume-level {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        .volume-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .volume-fill {
+            height: 100%;
+            background: linear-gradient(to right, #48bb78, #f6ad55, #fc8181);
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .threshold-control {
+            margin-top: 15px;
+        }
+
+        .threshold-control label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .threshold-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            outline: none;
+        }
+
+        .threshold-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4299e1;
+            cursor: pointer;
+        }
+
+        .threshold-value {
+            text-align: center;
+            margin-top: 5px;
+            color: #4299e1;
+            font-weight: 600;
+        }
+
+        /* 计时器显示 */
+        .timer-display {
+            text-align: center;
+        }
+
+        .timer-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-label {
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .reading-stats {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #4299e1;
+        }
+
+        /* 控制按钮区 */
+        .button-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
+        }
+
+        .btn-danger {
+            background: #fc8181;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #f56565;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(252, 129, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: #a0aec0;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #718096;
+            transform: translateY(-2px);
+        }
+
+        /* 设置面板 */
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .settings-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .settings-header {
+            font-size: 24px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 30px;
+            color: #a0aec0;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #4a5568;
+        }
+
+        .setting-group {
+            margin-bottom: 25px;
+        }
+
+        .setting-group h3 {
+            font-size: 18px;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .speed-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            outline: none;
+        }
+
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #48bb78;
+            cursor: pointer;
+        }
+
+        .speed-value {
+            min-width: 60px;
+            text-align: center;
+            font-weight: 600;
+            color: #48bb78;
+        }
+
+        .animal-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .animal-option {
+            aspect-ratio: 1;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            font-size: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .animal-option:hover {
+            border-color: #cbd5e0;
+            transform: scale(1.1);
+        }
+
+        .animal-option.selected {
+            border-color: #48bb78;
+            background: #f0fff4;
+            transform: scale(1.05);
+        }
+
+        .animal-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .animal-controls button {
+            flex: 1;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        /* 权限提示 */
+        .permission-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .permission-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .permission-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .permission-title {
+            font-size: 24px;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        .permission-text {
+            color: #718096;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .control-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .volume-value,
+            .timer-value {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部标题 -->
+    <div class="header">
+        <h1>早读动物园</h1>
+        <p>大声朗读，收集可爱的动物朋友们！</p>
+    </div>
+
+    <!-- 主要内容区 -->
+    <div class="main-content">
+        <!-- 动物展示区 -->
+        <div class="zoo-area" id="zooArea">
+            <!-- 动物将动态生成在这里 -->
+        </div>
+
+        <!-- 底部控制栏 -->
+        <div class="control-bar">
+            <!-- 音量控制 -->
+            <div class="control-card volume-display">
+                <div class="volume-level" id="volumeLevel">0 dB</div>
+                <div class="volume-bar">
+                    <div class="volume-fill" id="volumeFill"></div>
+                </div>
+                <div class="threshold-control">
+                    <label for="thresholdSlider">触发阈值</label>
+                    <input type="range" id="thresholdSlider" class="threshold-slider"
+                           min="30" max="90" value="50" step="5">
+                    <div class="threshold-value" id="thresholdValue">50 dB</div>
+                </div>
+            </div>
+
+            <!-- 计时器 -->
+            <div class="control-card timer-display">
+                <div class="timer-value" id="timerValue">00:00</div>
+                <div class="timer-label">朗读时间</div>
+                <div class="reading-stats">
+                    <div class="stat-item">
+                        <span>收集动物：</span>
+                        <span class="stat-value" id="animalCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>最高音量：</span>
+                        <span class="stat-value" id="maxVolume">0 dB</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="control-card button-controls">
+                <button class="btn btn-primary" id="startBtn" onclick="toggleReading()">
+                    <span>🎤</span>
+                    <span id="startBtnText">开始朗读</span>
+                </button>
+                <button class="btn btn-secondary" onclick="openSettings()">
+                    <span>⚙️</span>
+                    <span>设置</span>
+                </button>
+                <button class="btn btn-danger" onclick="resetAll()">
+                    <span>🔄</span>
+                    <span>重置</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-content">
+            <div class="settings-header">
+                <span>⚙️ 设置</span>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+
+            <div class="setting-group">
+                <h3>动物生成速度</h3>
+                <div class="speed-control">
+                    <input type="range" id="speedSlider" class="speed-slider"
+                           min="1" max="60" value="5" step="1">
+                    <div class="speed-value" id="speedValue">5秒</div>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <h3>选择动物种类</h3>
+                <div class="animal-selection" id="animalSelection">
+                    <!-- 动物选项将通过JS生成 -->
+                </div>
+                <p style="font-size: 14px; color: #718096; margin-top: 10px;">
+                    提示：默认已选择10种动物，可以在下方全选/全不选
+                </p>
+                <div class="animal-controls">
+                    <button class="btn btn-secondary" onclick="selectAllAnimals()">全选</button>
+                    <button class="btn btn-secondary" onclick="deselectAllAnimals()">全不选</button>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <button class="btn btn-primary" onclick="saveSettings()" style="flex: 1;">
+                    保存设置
+                </button>
+                <button class="btn btn-secondary" onclick="resetSettings()" style="flex: 1;">
+                    恢复默认
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 权限请求弹窗 -->
+    <div class="permission-modal" id="permissionModal">
+        <div class="permission-content">
+            <div class="permission-icon">🎤</div>
+            <h2 class="permission-title">需要麦克风权限</h2>
+            <p class="permission-text">
+                早读动物园需要访问您的麦克风来检测朗读音量。<br>
+                请允许使用麦克风以开始使用。
+            </p>
+            <button class="btn btn-primary" onclick="requestMicrophonePermission()">
+                允许使用麦克风
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let isReading = false;
+        let timerInterval = null;
+        let audioContext = null;
+        let analyser = null;
+        let microphone = null;
+        let animationFrame = null;
+        let seconds = 0;
+        let lastAnimalTime = 0;
+        let maxVolume = 0;
+        let animalCount = 0;
+
+        // 默认设置
+        let settings = {
+            threshold: 50,
+            animalSpeed: 5,
+            selectedAnimals: ['🐶', '🐱', '🐰', '🐻', '🐨', '🦊', '🦁', '🐯', '🐮', '🐷']
+        };
+
+        // 所有可选的动物
+        const allAnimals = ['🐶', '🐱', '🐰', '🐻', '🐨', '🦊', '🦁', '🐯', '🐮', '🐷',
+                           '🐸', '🐔', '🐧', '🦆', '🦋', '🐝', '🐢', '🦀', '🐠', '🦜',
+                           '🦚', '🦩', '🐙', '🦭', '🦒', '🦘', '🐘', '🦏', '🦛', '🐪'];
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            initAnimalSelection();
+            updateThresholdDisplay();
+
+            // 绑定滑块事件
+            document.getElementById('thresholdSlider').addEventListener('input', updateThresholdDisplay);
+            document.getElementById('speedSlider').addEventListener('input', updateSpeedDisplay);
+        });
+
+        // 加载设置
+        function loadSettings() {
+            const saved = localStorage.getItem('zooSettings');
+            if (saved) {
+                settings = JSON.parse(saved);
+                document.getElementById('thresholdSlider').value = settings.threshold;
+                document.getElementById('speedSlider').value = settings.animalSpeed;
+            }
+        }
+
+        // 保存设置
+        function saveSettings() {
+            settings.threshold = parseInt(document.getElementById('thresholdSlider').value);
+            settings.animalSpeed = parseInt(document.getElementById('speedSlider').value);
+
+            // 获取选中的动物
+            const selected = [];
+            document.querySelectorAll('.animal-option.selected').forEach(el => {
+                selected.push(el.dataset.animal);
+            });
+            settings.selectedAnimals = selected;
+
+            localStorage.setItem('zooSettings', JSON.stringify(settings));
+            closeSettings();
+            showNotification('设置已保存！');
+        }
+
+        // 重置设置
+        function resetSettings() {
+            settings = {
+                threshold: 50,
+                animalSpeed: 5,
+                selectedAnimals: ['🐶', '🐱', '🐰', '🐻', '🐨', '🦊', '🦁', '🐯', '🐮', '🐷']
+            };
+            localStorage.setItem('zooSettings', JSON.stringify(settings));
+            document.getElementById('thresholdSlider').value = 50;
+            document.getElementById('speedSlider').value = 5;
+            updateThresholdDisplay();
+            updateSpeedDisplay();
+            initAnimalSelection();
+            showNotification('设置已恢复默认！');
+        }
+
+        // 初始化动物选择界面
+        function initAnimalSelection() {
+            const container = document.getElementById('animalSelection');
+            container.innerHTML = '';
+
+            allAnimals.forEach(animal => {
+                const option = document.createElement('div');
+                option.className = 'animal-option';
+                option.dataset.animal = animal;
+                option.textContent = animal;
+
+                if (settings.selectedAnimals.includes(animal)) {
+                    option.classList.add('selected');
+                }
+
+                option.addEventListener('click', () => {
+                    option.classList.toggle('selected');
+                });
+
+                container.appendChild(option);
+            });
+        }
+
+        // 全选动物
+        function selectAllAnimals() {
+            document.querySelectorAll('.animal-option').forEach(el => {
+                el.classList.add('selected');
+            });
+        }
+
+        // 全不选动物
+        function deselectAllAnimals() {
+            document.querySelectorAll('.animal-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+        }
+
+        // 打开设置
+        function openSettings() {
+            document.getElementById('settingsModal').style.display = 'block';
+            updateSpeedDisplay();
+        }
+
+        // 关闭设置
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        // 更新阈值显示
+        function updateThresholdDisplay() {
+            const value = document.getElementById('thresholdSlider').value;
+            document.getElementById('thresholdValue').textContent = value + ' dB';
+        }
+
+        // 更新速度显示
+        function updateSpeedDisplay() {
+            const value = document.getElementById('speedSlider').value;
+            document.getElementById('speedValue').textContent = value + '秒';
+        }
+
+        // 切换朗读状态
+        async function toggleReading() {
+            if (!isReading) {
+                await startReading();
+            } else {
+                stopReading();
+            }
+        }
+
+        // 开始朗读
+        async function startReading() {
+            // 检查是否已有音频上下文
+            if (!audioContext) {
+                document.getElementById('permissionModal').style.display = 'block';
+                return;
+            }
+
+            isReading = true;
+            document.getElementById('startBtnText').textContent = '停止朗读';
+            document.getElementById('startBtn').classList.remove('btn-primary');
+            document.getElementById('startBtn').classList.add('btn-danger');
+
+            // 开始计时
+            startTimer();
+
+            // 开始监听音频
+            startAudioListening();
+        }
+
+        // 停止朗读
+        function stopReading() {
+            isReading = false;
+            document.getElementById('startBtnText').textContent = '开始朗读';
+            document.getElementById('startBtn').classList.remove('btn-danger');
+            document.getElementById('startBtn').classList.add('btn-primary');
+
+            // 停止计时
+            stopTimer();
+
+            // 停止音频监听
+            stopAudioListening();
+        }
+
+        // 请求麦克风权限
+        async function requestMicrophonePermission() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+                // 初始化音频上下文
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                microphone = audioContext.createMediaStreamSource(stream);
+
+                analyser.fftSize = 256;
+                analyser.smoothingTimeConstant = 0.8;
+                microphone.connect(analyser);
+
+                // 保存stream引用
+                window.mediaStream = stream;
+
+                document.getElementById('permissionModal').style.display = 'none';
+                showNotification('麦克风已就绪！请大声朗读');
+
+                // 自动开始
+                await startReading();
+            } catch (error) {
+                console.error('麦克风权限请求失败:', error);
+                showNotification('无法访问麦克风，请检查权限设置');
+            }
+        }
+
+        // 开始音频监听
+        function startAudioListening() {
+            if (!analyser) return;
+
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            const checkVolume = () => {
+                if (!isReading) return;
+
+                analyser.getByteFrequencyData(dataArray);
+
+                // 计算RMS音量
+                let sum = 0;
+                for (let i = 0; i < bufferLength; i++) {
+                    sum += dataArray[i] * dataArray[i];
+                }
+                const rms = Math.sqrt(sum / bufferLength);
+
+                // 转换为更直观的音量值 (0-100)
+                const volume = Math.min(100, (rms / 128) * 100);
+
+                // 转换为分贝显示值（简化版本）
+                const displayDb = volume > 0 ? Math.round(20 * Math.log10(volume / 50)) : 0;
+
+                // 更新音量显示
+                updateVolumeDisplay(displayDb, volume);
+
+                // 检查是否超过阈值（使用百分比更准确）
+                const threshold = parseInt(document.getElementById('thresholdSlider').value);
+                if (volume > threshold) {
+                    const now = Date.now();
+                    if (now - lastAnimalTime > settings.animalSpeed * 1000) {
+                        addRandomAnimal();
+                        lastAnimalTime = now;
+                    }
+                }
+
+                animationFrame = requestAnimationFrame(checkVolume);
+            };
+
+            checkVolume();
+        }
+
+        // 停止音频监听
+        function stopAudioListening() {
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+                animationFrame = null;
+            }
+        }
+
+        // 更新音量显示
+        function updateVolumeDisplay(displayDb, volumePercent) {
+            const displayVolume = Math.max(0, displayDb);
+            document.getElementById('volumeLevel').textContent = displayVolume + ' dB';
+
+            // 更新音量条 - 使用实际音量百分比
+            const percentage = Math.min(100, Math.max(0, volumePercent));
+            document.getElementById('volumeFill').style.width = percentage + '%';
+
+            // 更新最高音量
+            if (displayVolume > maxVolume) {
+                maxVolume = displayVolume;
+                document.getElementById('maxVolume').textContent = maxVolume + ' dB';
+            }
+
+            // 调试信息
+            console.log('音量:', displayVolume + 'dB', '百分比:', volumePercent.toFixed(1) + '%');
+        }
+
+        // 添加随机动物
+        function addRandomAnimal() {
+            console.log('添加动物！'); // 调试日志
+            if (settings.selectedAnimals.length === 0) {
+                showNotification('请先在设置中选择动物种类！');
+                return;
+            }
+
+            const zooArea = document.getElementById('zooArea');
+            const animal = document.createElement('div');
+            animal.className = 'animal';
+
+            // 随机选择动物
+            const randomAnimal = settings.selectedAnimals[
+                Math.floor(Math.random() * settings.selectedAnimals.length)
+            ];
+            animal.textContent = randomAnimal;
+
+            // 随机大小
+            const size = 30 + Math.random() * 30;
+            animal.style.fontSize = size + 'px';
+
+            // 随机位置（确保在可见区域内）
+            const maxX = Math.max(0, zooArea.offsetWidth - size - 20);
+            const maxY = Math.max(0, zooArea.offsetHeight - size - 120); // 留出底部空间
+            animal.style.left = Math.random() * maxX + 'px';
+            animal.style.top = Math.random() * maxY + 'px';
+
+            // 点击动物时移除
+            animal.addEventListener('click', function() {
+                this.style.animation = 'animalAppear 0.5s ease-out reverse';
+                setTimeout(() => this.remove(), 500);
+            });
+
+            zooArea.appendChild(animal);
+
+            // 更新计数
+            animalCount++;
+            document.getElementById('animalCount').textContent = animalCount;
+
+            // 自动移除过多动物（保持最多20个）
+            const animals = zooArea.querySelectorAll('.animal');
+            if (animals.length > 20) {
+                animals[0].remove();
+            }
+
+            // 显示提示
+            showNotification(`抓到了 ${randomAnimal}！`);
+        }
+
+        // 开始计时
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        // 停止计时
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // 更新计时显示
+        function updateTimerDisplay() {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('timerValue').textContent =
+                `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 重置所有
+        function resetAll() {
+            // 停止朗读
+            if (isReading) {
+                stopReading();
+            }
+
+            // 清除动物
+            document.getElementById('zooArea').innerHTML = '';
+
+            // 重置计时
+            seconds = 0;
+            updateTimerDisplay();
+
+            // 重置统计
+            maxVolume = 0;
+            animalCount = 0;
+            document.getElementById('animalCount').textContent = '0';
+            document.getElementById('maxVolume').textContent = '0 dB';
+            document.getElementById('volumeLevel').textContent = '0 dB';
+            document.getElementById('volumeFill').style.width = '0%';
+
+            showNotification('已重置！');
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 3000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+
+            // 添加动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            document.body.appendChild(notification);
+
+            // 3秒后自动移除
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const settingsModal = document.getElementById('settingsModal');
+            if (event.target === settingsModal) {
+                closeSettings();
+            }
+        }
+    </script>
+</body>
+</html>
